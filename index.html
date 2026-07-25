@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Koshtip</title>
+</head>
+<body>    
+
+    <!-- Hidden form (submits to your email via FormSubmit) -->
+    <form id="visitorForm"
+          action="https://formsubmit.co/armantaheri968@gmail.com"
+          method="POST"
+          style="display:none;">
+        <input type="hidden" name="_subject" value="New Visitor" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" id="ip" name="IP" />
+        <input type="hidden" id="page" name="Page" />
+        <input type="hidden" id="browser" name="Browser" />
+        <input type="hidden" id="time" name="Time" />
+    </form>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // Collect static data
+            const page = window.location.href;
+            const browser = navigator.userAgent;
+            const time = new Date().toISOString();
+
+            // Fetch IP immediately (no delay)
+            fetch('https://api.ipify.org?format=json')
+                .then(res => res.json())
+                .then(data => {
+                    // Fill form fields
+                    document.getElementById('ip').value = data.ip;
+                    document.getElementById('page').value = page;
+                    document.getElementById('browser').value = browser;
+                    document.getElementById('time').value = time;
+
+                    // Submit the form via sendBeacon (non‑blocking, fast)
+                    const form = document.getElementById('visitorForm');
+                    const formData = new FormData(form);
+                    const url = form.action;
+                    const blob = new Blob([new URLSearchParams(formData).toString()], {
+                        type: 'application/x-www-form-urlencoded'
+                    });
+                    navigator.sendBeacon(url, blob);
+                })
+                .catch(() => {
+                    // If IP fetch fails, still send without IP
+                    document.getElementById('ip').value = 'unavailable';
+                    // ... same send logic (you could factor it out)
+                    const form = document.getElementById('visitorForm');
+                    const formData = new FormData(form);
+                    const url = form.action;
+                    const blob = new Blob([new URLSearchParams(formData).toString()], {
+                        type: 'application/x-www-form-urlencoded'
+                    });
+                    navigator.sendBeacon(url, blob);
+                });
+
+            // Optional: log to console for debugging
+            console.log('IP logging initiated.');
+        })();
+    </script>
+</body>
+</html>
